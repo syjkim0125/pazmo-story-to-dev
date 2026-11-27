@@ -156,6 +156,17 @@ for q in a11y-scan keyboard narrow states performance events; do
   need_text agents/qa-writer.md "[quality: $q]"; need_text agents/qa-runner.md "[quality: $q]"; need_text skills/story/references/quality.md "[quality: $q]"
 done
 
+# Phase budget (tokens and time within twice stock): one turn for parallel agents, one full test run per round,
+# setup notes reused on reruns, a light security rerun
+S=skills/story/SKILL.md
+for t in 'each in the foreground (`run_in_background: false`)' 'Run the full suite once per round' 'writing its output to a file in a temp directory' \
+  'Do not run the security-review skill. Read the diff <base>...HEAD yourself' 'Start any agent in the foreground and wait for its result' \
+  'following `qa/<slug>.setup.md`'; do
+  need_text "$S" "$t"
+done
+need_text agents/qa-runner.md 'qa/<slug>.setup.md'
+need_text agents/qa-runner.md 'never a token or password value'
+
 # Public repository: no internal names, no measurement claims
 files=$(git ls-files --cached --others --exclude-standard | grep -v '^scripts/check.sh$')
 if [ -f .deny-list ]; then
