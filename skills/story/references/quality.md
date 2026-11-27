@@ -17,7 +17,7 @@ Put a row in the plan for each check whose "Runs for" matches this work. The per
 | Screen reader on the core flow | work with a web interface | the person can complete it | person at the final review | none |
 | Field performance, translation quality, the success metric | any | measured on real users | after launch only | none |
 
-Rows with a scenario tag are run by `qa-runner` from the running app. `qa-writer` turns each into a scenario.
+Rows with a scenario tag are checked by `qa-runner` on the running app.
 
 ## What these checks do and do not show
 
