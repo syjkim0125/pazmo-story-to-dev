@@ -82,7 +82,7 @@ Example check: one line per example naming the `file:line` or test where it is i
 
 **Small:** when a user would see the change, first start `qa-writer` and approve its QA Story as step 1 says for medium work. When no user would see it, there is no QA run: say so in the report. Small work has no review subagent, and its security subagent runs the scanner only.
 
-Before starting `qa-runner`, read `docs/qa.md`. When its `Start` is missing or still a `<...>` placeholder, or the QA Story lists a gap about starting the app or logging in that the person has not answered, do not start `qa-runner`: report every scenario as not run with that reason, and ask the person to fill those fields and run `/qa` later. Start the others anyway.
+Before starting `qa-runner`, read `docs/qa.md`. When its `Start` is missing or still a `<...>` placeholder, do not start `qa-runner`: report every scenario as not run with that reason, and ask the person to fill those fields and run `/qa` later. Start the others anyway. A gap the QA Story lists does not stop the run: start `qa-runner` anyway. It reports what it cannot reach as not run, and that gap goes under `확인하지 못한 것`.
 
 When `docs/qa.md` says `Target: preview`, push the branch before every `qa-runner` start and before the final review; push for nothing else here. Then start these in one message, each in the foreground (`run_in_background: false`), so they run at the same time and their results come back together in one turn:
 
@@ -95,7 +95,8 @@ The base is `git merge-base <integration branch> HEAD`. Commit the QA scripts th
 Sort the review findings:
 
 - A concrete failure in behavior the plan changes, measured against the plan's examples and confirmed by running the input or tracing it through the code: fix it.
-- A concrete failure in behavior the plan keeps (Unchanged or Out of scope), or one whose fix would change something Unchanged or reverse a logged decision: report it for the person to decide.
+- A concrete failure in behavior the plan keeps (Unchanged or Out of scope) that this branch introduced (the diff from the base changed that line): fix it by restoring what the base did, unless that reverses a logged decision. Keeping it as it was is what the plan asked for.
+- A failure in kept behavior that was already there at the base, or one whose fix would change something Unchanged or reverse a logged decision: report it for the person to decide.
 - A confirmed failure, security or not, whose fix changes nothing a user sees and reverses no logged decision: fix it.
 - Anything else, including a failure you could not confirm: list it with a one-line reason.
 
