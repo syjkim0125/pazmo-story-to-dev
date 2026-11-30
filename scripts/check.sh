@@ -154,12 +154,10 @@ done
 S=skills/story/SKILL.md
 for t in 'each in the foreground (`run_in_background: false`)' 'Run the full suite once per round' 'writing its output to a file in a temp directory' \
   'Do not run the security-review skill. Read the diff <base>...HEAD yourself' 'Start any agent in the foreground and wait for its result' \
-  'that this branch introduced (the diff from the base changed that line)' 'Anything else missing does not stop the run' 'following `qa/<slug>.setup.md`'; do
+  'that this branch introduced (the diff from the base changed that line)' 'Anything else missing does not stop the run' 'bash qa/<slug>.run.sh --serve'; do
   need_text "$S" "$t"
 done
 forbid_fixed "$S" 'or the QA Story lists a gap about starting the app or logging in that the person has not answered, do not start'
-need_text agents/qa-runner.md 'qa/<slug>.setup.md'
-need_text agents/qa-runner.md 'never a token or password value'
 
 # Variant C: one QA agent reads the diff, checks the plan on the running app and fixes; no QA Story
 for t in 'Fix: yes | no' 'Base commit: <sha>' 'never run the repository'"'"'s full test suite' 'already there at the base' 'Also seen:' 'Fixed:'; do
@@ -167,6 +165,11 @@ for t in 'Fix: yes | no' 'Base commit: <sha>' 'never run the repository'"'"'s fu
 done
 need_text skills/story/SKILL.md '`Fix: yes`'
 need_text skills/story/references/large.md '`Fix: no` (builders fix, the runner only checks)'
+# Reruns need no model: the runner leaves qa/<slug>.run.sh; accounts and payment live in docs/qa.md, secrets never
+for t in 'qa/<slug>.run.sh' 'With `--serve`' 'Needs an agent' 'never write its value into a file'; do need_text agents/qa-runner.md "$t"; done
+need_text skills/story/SKILL.md 'run `bash qa/<slug>.run.sh` with the background mode of your shell tool'
+need_text skills/qa/SKILL.md 'when `qa/<slug>.run.sh` exists'
+for f in skills/qa/assets/QA-ENV.md agents/qa-runner.md; do for t in '- Accounts:' '- Payment:' 'never write a password or token here'; do need_text "$f" "$t"; done; done
 forbid_fixed skills/story/SKILL.md 'qa-writer'
 forbid_fixed skills/qa/SKILL.md 'qa-writer'
 

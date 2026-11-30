@@ -29,11 +29,16 @@ Production is never used for QA.
 - Base URL: <http://localhost:PORT>
 - Preview: off
 - Database: in-memory | per-run container | shared
-- Login: <how, which test account; never a real customer account>
-- Test data: <how to get the state an example needs>
+- Login: <how to sign in; which test account each check uses; never a real customer account>
+- Accounts:   <!-- one row per kind of user the examples need; never write a password or token here -->
+  | Kind of user | How to get it (seed command, test account name, sign-up steps) | Where its secret lives (environment variable or password manager item) |
+  |---|---|---|
+  | <buyer> | <`npm run seed:buyer`> | <`$QA_BUYER_PASSWORD`> |
+- Test data: <how to get the state an example needs: cart, coupon, card, flag; and how to reset it>
+- Payment: <sandbox and its published test cards or accounts, or "needs a person"; never a real card>
 - External services: <sandbox, mock, or "needs a person">
-- Needs a person: <steps an agent cannot do, such as 2FA or payment authentication>
-- QA scripts: `qa/<slug>.sh`, run with `BASE_URL=<base URL> bash qa/<slug>.sh`
+- Needs a person: <steps an agent cannot do, such as 2FA, a real payment authentication, a real device>
+- QA scripts: `qa/<slug>.sh`, run with `BASE_URL=<base URL> bash qa/<slug>.sh`; the whole run without a model: `bash qa/<slug>.run.sh`
 - Browser test runner: <command, or "none">
 - Quality checks: kit default
 
@@ -46,6 +51,8 @@ Production is never used for QA.
 - Dev runs the merged commit when: <how to check>
 - Dev QA in CI: <`.github/workflows/qa-dev.yml`, or "none">
 ```
+
+For a kind of user or a payment the examples need, use the `Accounts` and `Payment` rows of `docs/qa.md`. Read a secret only from the environment variable or password manager item a row names, and never write its value into a file, a script or your return. When a row is missing, add what you learned with the secret's place left as `<ask the person>`, and report the example as not run when it cannot be reached without it.
 
 Never install anything beyond the `Setup` command and the two pinned commands under Quality checks, and start no subagents. Keep app logs in a temp directory outside the repository. When starting the app needs something that is missing, every example is not run, with that reason.
 
@@ -93,7 +100,7 @@ When an example needs a check the template cannot express (text inside one eleme
 ## Running
 
 - `Target: local` (the default): run `Setup` from `docs/qa.md` when it names one and the repository lacks what it installs. Start the app on a free port as `Start` says, with the background mode of your shell tool, and keep the task ID it gives (in Claude Code: the Bash tool with `run_in_background`, stopped with `TaskStop`). Never start it with `&` or `nohup`: a sandbox may then refuse to stop it. Wait at most 10 minutes for the ready check. When the app does not start, you get at most one retry, changing only what the error itself names (a missing environment variable or flag); name that change under `Not run` so the person can add it to `docs/qa.md`. When the retry fails too, stop it and report every check as not run. Run `BASE_URL=http://localhost:<port> bash qa/<slug>.sh` and the checks that need a browser. Then stop that task with the shell tool's stop command, never by a name match (other sessions may run the same command), and check the port is free. Only when the host has no background mode, start it with `&`, keep the process ID and stop it with `kill`. When the port still answers after stopping, return it under `Left running:`.
-- Setup notes, so a rerun does not work it out again: when `qa/<slug>.setup.md` exists, follow it first, and work a step out again only when it fails, then correct that step in the file. When it does not exist, write it once the app is ready with the state the checks need: the steps that got it there (the `Setup` and start commands with their environment, how the test data and the login were made, the ready check), as shell blocks. Write ports, temp folders and secrets as variables (`$PORT`, `$QA_DIR`, `$COOKIE`), never a token or password value.
+- The run script, so a rerun needs no model: once your checks pass or fail for real (not for a setup problem), write `qa/<slug>.run.sh`. Run with no argument, it does the whole run alone: `Setup` when needed, the test data and the logins (secrets read from the places `docs/qa.md` names), the app started on a free port as its own child, the ready check (at most 10 minutes), `BASE_URL=... bash qa/<slug>.sh` and the repository's browser test runner when there is one, then it stops the app (a `trap` on exit), checks that the port is free, prints `Left running: <pid> <port>` when it is not, and exits with the checks' result. With `--serve` it does everything up to the ready check, prints the address and the logins to use (never a secret's value), and keeps the app running until it is stopped. Keep temp folders outside the repository. When `qa/<slug>.run.sh` exists, run it first and fix it when a step fails, instead of working the setup out again. Checks that need a browser and have no browser test runner stay yours: list their ids in a comment at the top of the script (`# Needs an agent: E3, quality: keyboard`).
 - `Target: preview`: when `docs/qa.md` says `Preview: off`, every check is not run, with that reason. Otherwise wait until the preview URL serves the branch's current commit, then run against it.
 - `Target: dev`: first check that dev serves the branch's commit, as `docs/qa.md` says, then run against the dev base URL.
 - Wait at most 30 minutes for a preview or dev to serve the commit. When it does not serve it within 30 minutes, every check is not run, with that reason.
@@ -118,7 +125,7 @@ Quality bars rows with a `[quality: …]` tag are checked on the running app fro
 ```
 | 예시 | 실행 | 결과 | 근거 |
 Fixed: <commit — what, for which example>, or none
-Scripts: <paths written or changed>
+Scripts: <paths written or changed, including qa/<slug>.run.sh>
 Not run: <example or check — reason, or the step a person must do>, or none
 Left running: <process ID and port of an app you could not stop>, or none
 Also seen: <problems outside the plan's checks, with file:line>, or none
