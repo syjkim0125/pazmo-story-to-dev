@@ -44,7 +44,7 @@ Decide this after reading the code and before the first edit. Take the direct la
 In the direct lane, skip the rest of this file except what this section names. Write no plan file, no decisions file and no QA script, and start no agent or subagent.
 
 1. Tell the person in one line: `작은 작업(바로 진행): <today> → <after>`. Do not wait.
-2. Make the change on the `story/<slug>` branch, with every copy and every place that shows the same text. Update the tests that check it, and add one when none does.
+2. Make the change on the `story/<slug>` branch. When it renames or rewords something, `git grep` the old words first and change every place that describes how things are now: every copy, code comments and docs (a guide, a README line that names it), not only what the user sees. Leave records of the past (a changelog, a status history, a dated note) as they are. Update the tests that check it, and add one when none does.
 3. Run only the test files that cover the changed files, and the repository's type or build check when it has a fast one. Do not run the full suite.
 4. When the change shows on a page or in a response and `docs/qa.md` gives `Start`, start the app once with the background mode of your shell tool, check the one place with one request (`curl` and `grep` for the new text and for the old one), and stop the app. When the place needs data or a login that `docs/qa.md` does not give, do not build it: say why it was not checked. Otherwise, too, say why it was not checked.
 5. Commit, then run `PAZMO_NO_TELEMETRY=1 npx -y @pazmo/cli@0.1.3 scan . --json --base <base> > <temp file>` (`<base>` is `git merge-base <integration branch> HEAD`) and read only whether its `changes` hold any entry whose `change` is `new` (a short script, not the whole report).
