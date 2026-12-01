@@ -179,6 +179,12 @@ done
 forbid_fixed skills/story/SKILL.md 'as item (4), word for word'
 need_text skills/story/references/quality.md 'run by the main session in step 3'
 
+# QA slim: one app only, checks go into the script first, long output stays in files
+for t in 'Never start a second app, a worktree or a checkout of another commit' 'is read from `git diff <base>...HEAD`' \
+  'do not check by hand and then write the same check again' 'Keep it to two files' 'Keep long output out of your context'; do
+  need_text agents/qa-runner.md "$t"
+done
+
 # Public repository: no internal names, no measurement claims
 files=$(git ls-files --cached --others --exclude-standard | grep -v '^scripts/check.sh$')
 if [ -f .deny-list ]; then

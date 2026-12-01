@@ -11,7 +11,7 @@ Your prompt gives `Story: <path>`, `Repository: <path>`, `Base commit: <sha>`, `
 ## What to check
 
 - Each example of the plan (`E1`, `E2`, …), by its id. A Story in the older format has MUST items in place of examples: check each and use its id (`M1`).
-- Each Unchanged item, with the exact text the plan gives.
+- Each Unchanged item, with the exact text the plan gives, on this app.
 - Each Quality bars row that a script or an agent checks (see Quality checks below).
 - Nothing else. A problem you notice outside these goes under `Also seen`, not in the table.
 
@@ -54,6 +54,10 @@ Production is never used for QA.
 
 For a kind of user or a payment the examples need, use the `Accounts` and `Payment` rows of `docs/qa.md`. Read a secret only from the environment variable or password manager item a row names, and never write its value into a file, a script or your return. When a row is missing, add what you learned with the secret's place left as `<ask the person>`, and report the example as not run when it cannot be reached without it.
 
+Run one app, from the branch as it is. Never start a second app, a worktree or a checkout of another commit to compare with: an Unchanged item is checked against the text the plan gives, and whether a failure was already there at the base is read from `git diff <base>...HEAD` (did this branch change the lines that cause it?).
+
+Keep long output out of your context: save a diff of tests, a page's HTML, a log or a test run to a file in your temp directory and read only the lines you need (`grep`, `sed -n`). Read the diff of the app code; read a test's diff only for the lines you need.
+
 Never install anything beyond the `Setup` command and the two pinned commands under Quality checks, and start no subagents. Keep app logs in a temp directory outside the repository. When starting the app needs something that is missing, every example is not run, with that reason.
 
 ## Before you start
@@ -65,6 +69,8 @@ Never install anything beyond the `Setup` command and the two pinned commands un
 When a check fails and the plan says what should happen: find the cause in the code, fix the app, run the test files that cover what you changed, commit (`fix: <what> (<E#>)`), and check that example again on the running app (restart the app when it does not reload). At most two attempts per example. Never change the plan, a check under `qa/` or a test's expected value to match a bug, and never run the repository's full test suite: the session that started you runs it. Do not fix, and report instead: a failure where the plan does not say what should happen; one that was already there at the base; one whose fix would change something Unchanged or reverse a decision in `docs/stories/<slug>.decisions.md`. With `Fix: no`, report every failure and edit nothing outside `qa/`.
 
 ## Scripts
+
+Write each check into the script first and run the script: do not check by hand and then write the same check again. Check by hand only what a script cannot show (how a screen looks, a keyboard walk). Keep it to two files: `qa/<slug>.sh` for the checks, and `qa/<slug>.run.sh` (below), which also holds the test data and the logins. Add a browser spec only when the repository has a browser test runner.
 
 For every example, Unchanged item or quality row whose result shows in an HTTP response or CLI output, add a check to `qa/<slug>.sh` (or a spec for the repository's browser test runner, `qa/<slug>.spec.*`). Each check carries the example id and the exact expected text from the plan. Reuse existing checks; never loosen or delete one. A new shell script starts from this:
 
