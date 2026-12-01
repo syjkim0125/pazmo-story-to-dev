@@ -165,6 +165,11 @@ forbid_fixed skills/story/SKILL.md 'qa-writer'
 forbid_fixed skills/qa/SKILL.md 'qa-writer'
 forbid_fixed skills/story/references/large.md 'qa-writer'
 
+# Direct lane: the smallest work skips the plan, agents and full QA, and keeps one targeted test run, one live check and the scanner
+for t in '### Direct lane (the smallest work)' 'adds no behavior' 'start no agent or subagent' 'Do not run the full suite' 'Leave the direct lane as soon as one condition stops holding' '`git grep` the old words first' '작은 작업(바로 진행)'; do
+  need_text skills/story/SKILL.md "$t"
+done
+
 # Public repository: no internal names, no measurement claims
 files=$(git ls-files --cached --others --exclude-standard | grep -v '^scripts/check.sh$')
 if [ -f .deny-list ]; then
