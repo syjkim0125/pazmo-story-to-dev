@@ -32,6 +32,26 @@ Start a new branch named `story/<slug>` from the integration branch that `docs/q
 - Tell the person the size and the reason in one line; it may share a message with the first question. They can change it with a word. For small work, say it before you build, so they can stop you.
 - During the work you may raise the size when the change reaches further than you thought: say so and do what the larger size adds. Never lower it.
 
+### Direct lane (the smallest work)
+
+Decide this after reading the code and before the first edit. Take the direct lane only when every one of these holds, and say which lane in the size line:
+
+- the work is small by the table above;
+- it changes what already exists and adds no behavior: text, a label, a message, a style value, a constant or a config value, or a fix of a few lines; no new route, screen, field, branch of logic, stored data or input handling;
+- it touches at most three files besides tests, all in one module;
+- nothing in [references/risks.md](references/risks.md) is near it, and there is nothing to ask the person.
+
+In the direct lane, skip the rest of this file except what this section names. Write no plan file, no decisions file and no QA script, and start no agent or subagent.
+
+1. Tell the person in one line: `작은 작업(바로 진행): <today> → <after>`. Do not wait.
+2. Make the change on the `story/<slug>` branch, with every copy and every place that shows the same text. Update the tests that check it, and add one when none does.
+3. Run only the test files that cover the changed files, and the repository's type or build check when it has a fast one. Do not run the full suite.
+4. When the change shows on a page or in a response and `docs/qa.md` gives `Start`, start the app once with the background mode of your shell tool, check the one place with one request (`curl` and `grep` for the new text and for the old one), and stop the app. When the place needs data or a login that `docs/qa.md` does not give, do not build it: say why it was not checked. Otherwise, too, say why it was not checked.
+5. Commit, then run `PAZMO_NO_TELEMETRY=1 npx -y @pazmo/cli@0.1.3 scan . --json --base <base> > <temp file>` (`<base>` is `git merge-base <integration branch> HEAD`) and read only whether its `changes` hold any entry whose `change` is `new` (a short script, not the whole report).
+6. Report in at most five lines: 변경 (files), 확인 (test files and their counts, the live check or why not), 보안 (scanner: new findings or 없음, or not run and why), 확인하지 못한 것, 머지 (the branch; the person merges).
+
+Leave the direct lane as soon as one condition stops holding (a second module, a new behavior, a question): say so in one line and go on from **Small** below, writing the plan then.
+
 ### Plan
 
 Write `docs/stories/<slug>.md` from [assets/STORY.md](assets/STORY.md): keep its headings, write the content in the person's language. The template says which sections each size keeps.
