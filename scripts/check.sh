@@ -40,19 +40,14 @@ for t in '## Why' '## What the person will see' '## Scope' '## Human decides' '#
 forbid_fixed "$T" '## QA'
 
 # QA agents
-for a in qa-writer qa-runner; do
-  A=agents/$a.md
-  need_front "$A" name "$a"
-  need_front "$A" omitClaudeMd true
-  [ "$a" = qa-writer ] && need_text "$A" 'never read source code, tests, the diff'
-done
-need_text agents/qa-writer.md 'docs/stories/<slug>.qa.md'
-checks=$((checks + 1)); frontmatter agents/qa-writer.md tools | grep -q Bash && fail "qa-writer must not have Bash"
+A=agents/qa-runner.md
+need_front "$A" name qa-runner
+need_front "$A" omitClaudeMd true
+need_absent agents/qa-writer.md
+need_absent skills/qa/assets/QA-STORY.md
 for t in 'free port' 'uncommitted changes' 'No substitute checks' 'one at a time' 'Examples:' 'Target: dev'; do
   need_text agents/qa-runner.md "$t"
 done
-Q=skills/qa/assets/QA-STORY.md
-for t in 'Target:' '- Q1 [E1] (script). <where> · <setup> · <action> → <expected visible result>' 'Status: Draft | Approved'; do need_text "$Q" "$t"; done
 E=skills/qa/assets/QA-ENV.md
 for t in 'Target: local | preview' 'Setup:' 'Preview:' 'Database: in-memory | per-run container | shared'; do need_text "$E" "$t"; done
 
@@ -72,7 +67,6 @@ checks=$((checks + 1)); [ "$(grep -c '/story-qa' "$R")" -le 1 ] || fail "$R ment
 
 # Final-review fixes
 need_text skills/story/SKILL.md 'Fix the app, never the plan or anything under `qa/`'
-need_text agents/qa-writer.md 'also update the `docs/qa.md` fields it answers'
 need_text agents/qa-runner.md 'default: `Target` in `docs/qa.md`, else `local`'
 need_text skills/qa/SKILL.md 'pass `Target: <target>` to every `qa-runner` start'
 need_text agents/qa-runner.md 'within 30 minutes'
@@ -134,19 +128,16 @@ for t in '더한 것' '뺀 것' '사람이 정할 것' '확인하지 못한 것'
 for t in '-p chromedriver@<Chrome major> -p @axe-core/cli@4.14.0' '--chromedriver-path' 'npx -y lighthouse@13.6.0' 'never call it field performance' 'Never install a tool, or another version of one' \
   'the two pinned commands under Quality checks' 'SKIP <id>: <reason>' 'only when it installs nothing'; do need_text agents/qa-runner.md "$t"; done
 need_text skills/story/references/quality.md 'Never check out another commit'
-need_text agents/qa-writer.md 'never open it'
-need_text agents/qa-writer.md 'Never ask for a second copy of the app'
 need_text agents/qa-runner.md 'it never starts another one'
 need_text skills/story/SKILL.md 'counts as the approval'
 need_text skills/story/SKILL.md 'there is no separate QA Story'
 need_text skills/story/assets/STORY.md 'would add:'
 need_text skills/story/SKILL.md 'story/<slug>'
-for t in 'Add no scenario that maps to none of these' '[quality: a11y-scan]' 'One scenario per Unchanged item' 'tag it `[M1]`'; do need_text agents/qa-writer.md "$t"; done
 need_text skills/qa/assets/QA-ENV.md 'Quality checks: kit default'
-need_text agents/qa-writer.md 'Quality checks: kit default'
-# every quality tag the writer may emit is one the runner knows
+need_text agents/qa-runner.md 'Quality checks: kit default'
+# every quality tag the plan may carry is one the runner knows
 for q in a11y-scan keyboard narrow states performance events; do
-  need_text agents/qa-writer.md "[quality: $q]"; need_text agents/qa-runner.md "[quality: $q]"; need_text skills/story/references/quality.md "[quality: $q]"
+  need_text agents/qa-runner.md "[quality: $q]"; need_text skills/story/references/quality.md "[quality: $q]"
 done
 
 # Phase budget (tokens and time within twice stock): one turn for parallel agents, one full test run per round,
@@ -172,6 +163,7 @@ need_text skills/qa/SKILL.md 'when `qa/<slug>.run.sh` exists'
 for f in skills/qa/assets/QA-ENV.md agents/qa-runner.md; do for t in '- Accounts:' '- Payment:' 'never write a password or token here'; do need_text "$f" "$t"; done; done
 forbid_fixed skills/story/SKILL.md 'qa-writer'
 forbid_fixed skills/qa/SKILL.md 'qa-writer'
+forbid_fixed skills/story/references/large.md 'qa-writer'
 
 # Public repository: no internal names, no measurement claims
 files=$(git ls-files --cached --others --exclude-standard | grep -v '^scripts/check.sh$')

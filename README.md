@@ -13,7 +13,7 @@
 
 사람이 끼어드는 곳은 ★ 두 곳뿐이에요.
 
-> 0.4.0 이후 QA가 바뀌었어요. 따로 쓰던 QA Story와 `qa-writer`가 없어지고, `qa-runner`가 계획·diff·코드를 읽고 띄운 앱에서 예시를 확인한 뒤 실패한 것을 직접 고쳐요. 다시 확인할 때는 AI 없이 `qa/<slug>.run.sh` 스크립트만 돌려요.
+> 0.4.0 이후 QA가 바뀌었어요. 따로 쓰던 QA Story와 `qa-writer`는 없앴고, `qa-runner`가 계획·diff·코드를 읽고 띄운 앱에서 예시를 확인한 뒤 실패한 것을 직접 고쳐요. 다시 확인할 때는 AI 없이 `qa/<slug>.run.sh` 스크립트만 돌려요.
 >
 > 0.4.0에서 `/story` 하나가 한 줄 수정부터 Epic까지 받아요. 승인은 계획에 한 번이에요. 0.3.0에 따로 있던 QA Story 승인은 없어졌어요. QA 시나리오는 사람이 승인한 예시에서만 나오고, 승인 뒤에 요약을 알려 줘요. 계획 양식도 바뀌어서 MUST 대신 "사용자가 보게 될 것" 예시를 써요.
 >
@@ -119,7 +119,6 @@ diff를 읽는 대신 띄운 앱에서 직접 해 봐요.
 | `skills/story/references/risks.md` | 돈·이관·인증·외부 연동·저장 데이터: AI가 고르지 않고 사람이 정할 것 |
 | `skills/qa/SKILL.md` | `/qa`: QA 다시 돌리기, 다른 환경에서 돌리기 |
 | `agents/qa-runner.md` | 계획·diff·코드를 읽고 띄운 앱에서 예시를 확인하고, 실패를 고치고, QA 스크립트를 남기는 에이전트 |
-| `agents/qa-writer.md`, `skills/qa/assets/QA-STORY.md` | 예전 QA Story 방식. 지금은 쓰지 않아요 |
 | `skills/qa/assets/QA-ENV.md` | 저장소마다 하나 두는 QA 환경 문서 양식 (`docs/qa.md`) |
 | `skills/qa/assets/qa-check.sh` | HTTP로 확인하는 QA 스크립트 예시 (`BASE_URL`만 바꿔 로컬·dev에서 실행) |
 | `skills/qa/assets/qa-dev.yml` | dev 배포를 기다렸다가 QA 스크립트를 돌리고, 실패하면 revert PR을 여는 GitHub Actions 양식 |
