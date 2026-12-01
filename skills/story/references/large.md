@@ -50,10 +50,10 @@ An instruction is not a lock. This check is.
 
 ## 4. Acceptance, example by example
 
-After each lock check, list the examples whose tasks are now all `built` and that have no result yet. When there are any, start `pazmo-story-to-dev:qa-runner` once for all of them together (with `Target: preview`, push the branch first), with `QA Story: docs/stories/<slug>.qa.md`, `Repository: <repository path>` and `Scenarios: <the ids of the scenarios tagged with those examples>`. One run per builder at most, never one run per example. Commit the scripts it wrote. Record each result in `examples`, and commit the tasks file before the next builder or runner starts.
+After each lock check, list the examples whose tasks are now all `built` and that have no result yet. When there are any, start `pazmo-story-to-dev:qa-runner` once for all of them together (with `Target: preview`, push the branch first), with `Story: docs/stories/<slug>.md`, `Repository: <repository path>`, `Base commit: <base>`, `Examples: <those example ids>` and `Fix: no` (builders fix, the runner only checks). One run per builder at most, never one run per example. Commit the scripts it wrote. Record each result in `examples`, and commit the tasks file before the next builder or runner starts.
 
-- Every scenario passed: the example has passed. A task becomes `passed` when every example it serves has passed, even when that happens in a later run.
-- A scenario failed: start a new builder as in 2, with the id of the last task that serves the example and one more line: `Fix: <scenario id> expected <text>, saw <evidence>`. Run the lock check, then the runner again for those scenarios, and add one to the example's `rounds`. After two rounds still failing: set the example and its tasks to `failed`, go on with the rest, and report it.
+- Every check of it passed: the example has passed. A task becomes `passed` when every example it serves has passed, even when that happens in a later run.
+- A check failed: start a new builder as in 2, with the id of the last task that serves the example and one more line: `Fix: <example id> expected <text>, saw <evidence>`. Run the lock check, then the runner again for those examples, and add one to the example's `rounds`. After two rounds still failing: set the example and its tasks to `failed`, go on with the rest, and report it.
 - The app could not start, or a scenario could not run: the example is `not run`. Go on building and report it; do not ask in the middle.
 
 Only the runner's result changes a task to `passed`. A builder saying it is done changes it to `built`, nothing more. A scenario that could not run is `not run`, never passed.

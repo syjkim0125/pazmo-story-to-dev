@@ -31,9 +31,8 @@ for f in QA-ENV.md qa-check.sh qa-dev.yml qa-dev-triage.yml; do need_file "skill
 S=skills/story/SKILL.md
 need_front "$S" name story
 need_front "$S" disable-model-invocation true
-for t in 'In doubt, one size up' 'medium --max-findings 5' 'Example check' 'pazmo-story-to-dev:qa-writer' 'pazmo-story-to-dev:qa-runner' \
-  'security-review' 'PAZMO_NO_TELEMETRY=1 npx -y @pazmo/cli@0.1.3 scan . --json --base <base>' 'in one message' 'Commit everything' \
-  "start \`qa-writer\` again with the person's words" 'not run' 'Auto-merge: on' '확인하지 못한 것' '스캐너' 'never sleep or poll'; do
+for t in 'In doubt, one size up' 'medium --max-findings 5' 'Example check' 'pazmo-story-to-dev:qa-runner' \
+  'security-review' 'PAZMO_NO_TELEMETRY=1 npx -y @pazmo/cli@0.1.3 scan . --json --base <base>' 'in one message' 'Commit everything' 'not run' 'Auto-merge: on' '확인하지 못한 것' '스캐너' 'never sleep or poll'; do
   need_text "$S" "$t"
 done
 T=skills/story/assets/STORY.md
@@ -45,12 +44,11 @@ for a in qa-writer qa-runner; do
   A=agents/$a.md
   need_front "$A" name "$a"
   need_front "$A" omitClaudeMd true
-  need_text "$A" 'never read source code, tests, the diff'
-  need_text "$A" 'Open only these files'
+  [ "$a" = qa-writer ] && need_text "$A" 'never read source code, tests, the diff'
 done
 need_text agents/qa-writer.md 'docs/stories/<slug>.qa.md'
 checks=$((checks + 1)); frontmatter agents/qa-writer.md tools | grep -q Bash && fail "qa-writer must not have Bash"
-for t in 'free port' 'uncommitted changes' 'No substitute checks' 'one at a time' 'Scenarios:' 'Target: dev'; do
+for t in 'free port' 'uncommitted changes' 'No substitute checks' 'one at a time' 'Examples:' 'Target: dev'; do
   need_text agents/qa-runner.md "$t"
 done
 Q=skills/qa/assets/QA-STORY.md
@@ -63,7 +61,7 @@ Q=skills/qa/SKILL.md
 need_front "$Q" name qa
 need_front "$Q" disable-model-invocation true
 checks=$((checks + 1)); frontmatter "$Q" argument-hint | grep -qF '[local|preview|dev]' || fail "$Q argument-hint lacks [local|preview|dev]"
-for t in 'Status: Approved' 'skips `qa-writer`' 'reuses the saved scripts' 'never read source code' 'pazmo-story-to-dev:qa-runner' 'never sleep or poll'; do
+for t in 'pazmo-story-to-dev:qa-runner' 'never sleep or poll' 'follow steps 3 and 4'; do
   need_text "$Q" "$t"
 done
 
@@ -73,14 +71,12 @@ for t in '/story' '/qa' '@pazmo/cli' 'PAZMO_NO_TELEMETRY' 'PolyForm Shield' 'sec
 checks=$((checks + 1)); [ "$(grep -c '/story-qa' "$R")" -le 1 ] || fail "$R mentions /story-qa outside the change note"
 
 # Final-review fixes
-need_text skills/story/SKILL.md 'Fix the app, never the QA Story or anything under `qa/`'
-need_text skills/story/SKILL.md 'answers to gaps go in the `Correction:` line'
+need_text skills/story/SKILL.md 'Fix the app, never the plan or anything under `qa/`'
 need_text agents/qa-writer.md 'also update the `docs/qa.md` fields it answers'
-need_text agents/qa-runner.md "Target: the prompt's \`Target:\` line, else the QA Story's \`Target:\`, else \`local\`"
-need_text skills/qa/SKILL.md 'always pass `Target: <target>`'
+need_text agents/qa-runner.md 'default: `Target` in `docs/qa.md`, else `local`'
+need_text skills/qa/SKILL.md 'pass `Target: <target>` to every `qa-runner` start'
 need_text agents/qa-runner.md 'within 30 minutes'
-need_text skills/qa/SKILL.md 'only when `docs/qa.md` turns preview on'
-need_text agents/qa-runner.md 'Write only under `qa/`'
+need_text agents/qa-runner.md 'edit nothing outside `qa/`'
 need_text agents/qa-runner.md 'start no subagents'
 need_text agents/qa-runner.md 'temp directory outside the repository'
 need_text skills/story/SKILL.md 'if the error is in code this branch changed'
@@ -107,7 +103,6 @@ need_text skills/story/SKILL.md 'Left running:'
 # QA pre-check: no runner when docs/qa.md cannot start the app; bounded start attempts
 need_text skills/story/SKILL.md 'Before starting `qa-runner`'
 need_text skills/story/SKILL.md 'still a `<...>` placeholder'
-need_text skills/qa/SKILL.md 'Before starting `qa-runner`'
 need_text agents/qa-runner.md 'at most one retry'
 need_text agents/qa-runner.md 'at most 10 minutes for the ready check'
 
@@ -115,7 +110,7 @@ need_text agents/qa-runner.md 'at most 10 minutes for the ready check'
 S=skills/story/SKILL.md
 for t in 'Anything in `references/risks.md` is at least medium' 'Never lower it' 'Do not wait: go to step 2' \
   'Recommend none and mark none as the default' 'never move it to Out of scope yourself' 'Never ask the person about these' \
-  'never edit the plan, the QA Story or anything under `qa/`' 'Status: proposed' 'You would notice it is wrong if' \
+  'never edit the plan or anything under `qa/`' 'Status: proposed' 'You would notice it is wrong if' \
   'Stop and hand over instead of picking' 'medium --max-findings 10' 'do not argue for your decisions' \
   'The plan stays `Status: Approved`' 'Small work with no QA run is never merged by you' 'the person accepted the final review' \
   'references/intake.md' 'references/large.md' 'references/quality.md' 'assets/REVIEW.md' 'is not an approval' \
@@ -137,17 +132,15 @@ for t in 'is a floor, not "accessible"' 'Never report field numbers before launc
 V=skills/story/assets/REVIEW.md
 for t in '더한 것' '뺀 것' '사람이 정할 것' '확인하지 못한 것' 'at most seven decisions' 'never a justification' 'Status: Draft | Accepted'; do need_text "$V" "$t"; done
 for t in '-p chromedriver@<Chrome major> -p @axe-core/cli@4.14.0' '--chromedriver-path' 'npx -y lighthouse@13.6.0' 'never call it field performance' 'Never install a tool, or another version of one' \
-  'the two pinned commands under Quality scenarios' 'SKIP <id>: <reason>' 'only when it installs nothing'; do need_text agents/qa-runner.md "$t"; done
+  'the two pinned commands under Quality checks' 'SKIP <id>: <reason>' 'only when it installs nothing'; do need_text agents/qa-runner.md "$t"; done
 need_text skills/story/references/quality.md 'Never check out another commit'
 need_text agents/qa-writer.md 'never open it'
 need_text agents/qa-writer.md 'Never ask for a second copy of the app'
 need_text agents/qa-runner.md 'it never starts another one'
 need_text skills/story/SKILL.md 'counts as the approval'
-need_text skills/story/SKILL.md 'QA Story, after the approval'
-need_text skills/story/SKILL.md 'Do not wait for an answer, with one exception'
+need_text skills/story/SKILL.md 'there is no separate QA Story'
 need_text skills/story/assets/STORY.md 'would add:'
 need_text skills/story/SKILL.md 'story/<slug>'
-need_text skills/qa/SKILL.md 'or it does not say `Status: Approved`'
 for t in 'Add no scenario that maps to none of these' '[quality: a11y-scan]' 'One scenario per Unchanged item' 'tag it `[M1]`'; do need_text agents/qa-writer.md "$t"; done
 need_text skills/qa/assets/QA-ENV.md 'Quality checks: kit default'
 need_text agents/qa-writer.md 'Quality checks: kit default'
@@ -161,12 +154,24 @@ done
 S=skills/story/SKILL.md
 for t in 'each in the foreground (`run_in_background: false`)' 'Run the full suite once per round' 'writing its output to a file in a temp directory' \
   'Do not run the security-review skill. Read the diff <base>...HEAD yourself' 'Start any agent in the foreground and wait for its result' \
-  'that this branch introduced (the diff from the base changed that line)' 'A gap the QA Story lists does not stop the run' 'following `qa/<slug>.setup.md`'; do
+  'that this branch introduced (the diff from the base changed that line)' 'Anything else missing does not stop the run' 'bash qa/<slug>.run.sh --serve'; do
   need_text "$S" "$t"
 done
 forbid_fixed "$S" 'or the QA Story lists a gap about starting the app or logging in that the person has not answered, do not start'
-need_text agents/qa-runner.md 'qa/<slug>.setup.md'
-need_text agents/qa-runner.md 'never a token or password value'
+
+# Variant C: one QA agent reads the diff, checks the plan on the running app and fixes; no QA Story
+for t in 'Fix: yes | no' 'Base commit: <sha>' 'never run the repository'"'"'s full test suite' 'already there at the base' 'Also seen:' 'Fixed:'; do
+  need_text agents/qa-runner.md "$t"
+done
+need_text skills/story/SKILL.md '`Fix: yes`'
+need_text skills/story/references/large.md '`Fix: no` (builders fix, the runner only checks)'
+# Reruns need no model: the runner leaves qa/<slug>.run.sh; accounts and payment live in docs/qa.md, secrets never
+for t in 'qa/<slug>.run.sh' 'With `--serve`' 'Needs an agent' 'never write its value into a file'; do need_text agents/qa-runner.md "$t"; done
+need_text skills/story/SKILL.md 'run `bash qa/<slug>.run.sh` with the background mode of your shell tool'
+need_text skills/qa/SKILL.md 'when `qa/<slug>.run.sh` exists'
+for f in skills/qa/assets/QA-ENV.md agents/qa-runner.md; do for t in '- Accounts:' '- Payment:' 'never write a password or token here'; do need_text "$f" "$t"; done; done
+forbid_fixed skills/story/SKILL.md 'qa-writer'
+forbid_fixed skills/qa/SKILL.md 'qa-writer'
 
 # Public repository: no internal names, no measurement claims
 files=$(git ls-files --cached --others --exclude-standard | grep -v '^scripts/check.sh$')

@@ -35,7 +35,7 @@ Give options to choose from wherever you can.
 - A choice that looks technical but falls under `risks.md`, such as which payment provider to use, is the person's.
 - Ask a `risks.md` item only when it changes this work's behavior.
 
-What `docs/qa.md` lacks to start the app or log in is not asked here: `qa-writer` reports it as gaps right after the approval, and only a gap that blocks every check is asked.
+What `docs/qa.md` lacks to start the app or log in is not asked here: it is asked once right after the approval, only when neither the plan nor `docs/qa.md` answers it.
 
 ## When to stop asking
 
