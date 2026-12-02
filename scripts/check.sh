@@ -82,6 +82,9 @@ need_text skills/story/SKILL.md 'Keep the scanner'"'"'s `new` entries'
 need_text skills/story/SKILL.md 'exit code 2, or no JSON report, means it did not run'
 forbid_fixed skills/story/SKILL.md '@pazmo/cli@0.1.2'
 forbid_fixed README.md '@pazmo/cli@0.1.2'
+# Temp folders: a failed mktemp must never turn a cleanup into rm -rf of the repository
+need_text agents/qa-runner.md 'create one with `T=$(mktemp -d) || exit 1`, delete only with `rm -rf "${T:?}"`'
+forbid_fixed skills/story/SKILL.md 'T=$(mktemp -d);'
 # The full suite runs once in step 3, even when nothing needs a fix
 need_text skills/story/SKILL.md "start the repository's full test suite with the background mode of your shell tool, its output in a file in a temp directory, so it runs once even when nothing needs a fix"
 need_text skills/story/SKILL.md 'run that test file alone once more'
