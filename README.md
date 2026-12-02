@@ -235,6 +235,7 @@ claude plugin update pazmo-story-to-dev@pazmo-story-to-dev
 
 - `Accounts`: 예시에 필요한 회원 종류마다 계정을 얻는 방법(seed 명령, 시험 계정 이름)과 비밀값이 있는 곳(환경변수 이름이나 비밀번호 관리자 항목 이름). 비밀번호나 토큰 값은 이 파일에 쓰지 않아요. AI는 적힌 곳에서 읽기만 하고, 모르면 그 예시를 "실행 안 함"으로 보고해요. 값은 각자 PC의 `.claude/settings.local.json`의 `env`(git에 올라가지 않아요)나 셸 환경변수에, CI는 GitHub 저장소의 Secrets에 둬요.
 - `Payment`: PG sandbox와 그 공개 테스트 카드. 실제 카드는 쓰지 않아요. 실제 결제 인증이나 2FA는 `Needs a person`에 적어 두면 최종 리뷰에서 사람에게 넘겨요.
+- `Browser`: 화면 확인에 쓸 헤드리스 브라우저를 띄우는 방법. 비어 있으면 QA가 처음 찾은 방법을 적어 두고, 다음 QA부터는 다시 찾지 않아요.
 - `Test data`: 예시의 시작 상태(장바구니, 쿠폰, 플래그 등)를 만드는 방법과 되돌리는 방법.
 
 - 운영 환경은 QA에 쓰지 않아요.

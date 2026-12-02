@@ -91,6 +91,10 @@ need_text skills/story/SKILL.md 'run that test file alone once more'
 # Plans follow how the code already does an operation, or log why not
 need_text skills/story/SKILL.md 'find how it does it there and the comment or decision that says why'
 need_text skills/story/SKILL.md 'A choice that departs from how the code already does the same operation is always logged'
+# The runner reuses the browser docs/qa.md names, and writes it once when missing
+need_text agents/qa-runner.md 'read the `Browser` row of `docs/qa.md` and use what it says'
+need_text agents/qa-runner.md 'write the row with exactly what worked'
+need_text skills/qa/assets/QA-ENV.md '- Browser: <how a headless browser runs here'
 need_text README.md 'claude plugin update pazmo-story-to-dev@pazmo-story-to-dev'
 need_text skills/story/assets/REVIEW.md 'security-review <ran | not run: reason>'
 forbid_fixed skills/qa/assets/qa-check.sh "the Story's QA list"
