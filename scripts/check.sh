@@ -18,7 +18,7 @@ need_front() { checks=$((checks + 1)); [ "$(frontmatter "$1" "$2")" = "$3" ] || 
 for m in .claude-plugin/plugin.json .claude-plugin/marketplace.json .codex-plugin/plugin.json; do
   checks=$((checks + 1))
   python3 -m json.tool "$m" >/dev/null 2>&1 || fail "$m is not valid JSON"
-  need_text "$m" '"version": "0.4.0"'
+  need_text "$m" '"version": "0.5.0"'
 done
 
 # Layout
@@ -82,6 +82,10 @@ need_text skills/story/SKILL.md 'Keep the scanner'"'"'s `new` entries'
 need_text skills/story/SKILL.md 'exit code 2, or no JSON report, means it did not run'
 forbid_fixed skills/story/SKILL.md '@pazmo/cli@0.1.2'
 forbid_fixed README.md '@pazmo/cli@0.1.2'
+# The full suite runs once in step 3, even when nothing needs a fix
+need_text skills/story/SKILL.md "start the repository's full test suite with the background mode of your shell tool, its output in a file in a temp directory, so it runs once even when nothing needs a fix"
+need_text skills/story/SKILL.md 'run that test file alone once more'
+need_text README.md 'claude plugin update pazmo-story-to-dev@pazmo-story-to-dev'
 need_text skills/story/assets/REVIEW.md 'security-review <ran | not run: reason>'
 forbid_fixed skills/qa/assets/qa-check.sh "the Story's QA list"
 forbid_fixed skills/qa/assets/qa-dev-triage.yml "the Story's QA line"
@@ -173,7 +177,7 @@ done
 # Security slim: one scanner command that prints only new entries, no reading before the skill,
 # code-reading checks in the main session, no security or review agent again after fixes
 for t in 'filter(x=>x.change==="new")' 'Do not read the diff or the code yourself before it' 'Do not start the review subagent again for fixes made here' \
-  'start the code-reading checks of [references/quality.md](references/quality.md) with the background mode'; do
+  'also the code-reading checks of [references/quality.md](references/quality.md), in their own file'; do
   need_text skills/story/SKILL.md "$t"
 done
 forbid_fixed skills/story/SKILL.md 'as item (4), word for word'
