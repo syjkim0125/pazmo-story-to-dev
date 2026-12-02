@@ -78,7 +78,7 @@ need_text skills/story/SKILL.md 'On `Not run: uncommitted changes`'
 need_text skills/qa/SKILL.md 'follow steps 3 and 4 of [../story/SKILL.md](../story/SKILL.md)'
 need_text skills/story/SKILL.md 'not the marketplace `code-review` plugin'
 need_text skills/story/SKILL.md 'Scanner: ran | ran, partial: <reasons> | not run: <error>'
-need_text skills/story/SKILL.md 'whose `change` is `new`'
+need_text skills/story/SKILL.md 'Keep the scanner'"'"'s `new` entries'
 need_text skills/story/SKILL.md 'exit code 2, or no JSON report, means it did not run'
 forbid_fixed skills/story/SKILL.md '@pazmo/cli@0.1.2'
 forbid_fixed README.md '@pazmo/cli@0.1.2'
@@ -141,10 +141,10 @@ for q in a11y-scan keyboard narrow states performance events; do
 done
 
 # Phase budget (tokens and time within twice stock): one turn for parallel agents, one full test run per round,
-# setup notes reused on reruns, a light security rerun; and quality: restore kept behavior the branch broke
+# setup notes reused on reruns, the scanner alone after fixes; and quality: restore kept behavior the branch broke
 S=skills/story/SKILL.md
 for t in 'each in the foreground (`run_in_background: false`)' 'Run the full suite once per round' 'writing its output to a file in a temp directory' \
-  'Do not run the security-review skill. Read the diff <base>...HEAD yourself' 'Start any agent in the foreground and wait for its result' \
+  'do not start the security subagent again' 'Start any agent in the foreground and wait for its result' \
   'that this branch introduced (the diff from the base changed that line)' 'Anything else missing does not stop the run' 'bash qa/<slug>.run.sh --serve'; do
   need_text "$S" "$t"
 done
@@ -168,6 +168,21 @@ forbid_fixed skills/story/references/large.md 'qa-writer'
 # Direct lane: the smallest work skips the plan, agents and full QA, and keeps one targeted test run, one live check and the scanner
 for t in '### Direct lane (the smallest work)' 'adds no behavior' 'start no agent or subagent' 'Do not run the full suite' 'Leave the direct lane as soon as one condition stops holding' '`git grep` the old words first' '작은 작업(바로 진행)'; do
   need_text skills/story/SKILL.md "$t"
+done
+
+# Security slim: one scanner command that prints only new entries, no reading before the skill,
+# code-reading checks in the main session, no security or review agent again after fixes
+for t in 'filter(x=>x.change==="new")' 'Do not read the diff or the code yourself before it' 'Do not start the review subagent again for fixes made here' \
+  'start the code-reading checks of [references/quality.md](references/quality.md) with the background mode'; do
+  need_text skills/story/SKILL.md "$t"
+done
+forbid_fixed skills/story/SKILL.md 'as item (4), word for word'
+need_text skills/story/references/quality.md 'run by the main session in step 3'
+
+# QA slim: one app only, checks go into the script first, long output stays in files
+for t in 'Never start a second app, a worktree or a checkout of another commit' 'is read from `git diff <base>...HEAD`' \
+  'do not check by hand and then write the same check again' 'Keep it to two files' 'Keep long output out of your context'; do
+  need_text agents/qa-runner.md "$t"
 done
 
 # Public repository: no internal names, no measurement claims

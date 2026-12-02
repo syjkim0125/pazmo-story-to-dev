@@ -27,8 +27,8 @@ Rows with a scenario tag are checked by `qa-runner` on the running app.
 - Translation quality needs a reader of that language. Report it as after launch only, or as a step for the person.
 - No LLM usability review decides pass or fail.
 
-## Code-reading checks (item 4 of the security subagent's prompt)
+## Code-reading checks (run by the main session in step 3)
 
-Add this to the security subagent's prompt, word for word, with `<base>` filled in:
+The main session runs these while the agents run, in the background, with `<base>` filled in:
 
-"(4) Quality checks that read code. (a) Code health: find the repository's own lint and static-analysis commands in its build files and CI config. Run them on HEAD without their fix mode, and report the warnings on lines changed in <base>...HEAD as file:line and rule. Never check out another commit and never leave a changed file behind: QA is running in this working tree. Install nothing. When there is no such command, or it cannot run, write the reason. (b) Only when the plan lists locales or the repository already has translation files: list user-facing text hard-coded in lines changed in <base>...HEAD, as file:line and the text. Add two lines to the start of your return: `Code health: ran | not run: <reason>` and `Hard-coded text: ran | not run: <reason> | not applicable`."
+"(a) Code health: find the repository's own lint and static-analysis commands in its build files and CI config. Run them on HEAD without their fix mode, and report the warnings on lines changed in <base>...HEAD as file:line and rule. Never check out another commit and never leave a changed file behind: QA is running in this working tree. Install nothing. When there is no such command, or it cannot run, write the reason. (b) Only when the plan lists locales or the repository already has translation files: list user-facing text hard-coded in lines changed in <base>...HEAD, as file:line and the text. Report two lines: `Code health: ran | not run: <reason>` and `Hard-coded text: ran | not run: <reason> | not applicable`."
