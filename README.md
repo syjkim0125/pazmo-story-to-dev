@@ -203,6 +203,8 @@ claude plugin install pazmo-story-to-dev@pazmo-story-to-dev
 
 플러그인 에이전트가 없는 도구(Codex 등)에서는 `/story`가 크기와 상관없이 한 세션에서 개발까지 하고, 새 세션에서 `/qa <story 경로>`를 실행하라고 알려 줘요. 보안 점검과 코드 리뷰는 그 `/qa` 세션이 QA 뒤에 이어서 돌려요.
 
+**선택: Code Mode.** 터미널의 `claude`(v2.1.323 이상)에서는 Claude Code의 실험 기능 [Code Mode](https://code.claude.com/docs/en/code-mode)를 켤 수 있어요(`CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1`). 도구 호출 여러 개를 코드 한 번으로 묶어 왕복이 줄어요. kit는 그대로 동작하지만, 켜는 건 각자의 설정이고 Desktop 앱과 VS Code에서는 쓸 수 없어요. kit로 효과를 잰 적은 아직 없어요.
+
 ## 저장소마다 할 일
 
 `docs/qa.md`를 [QA-ENV.md](skills/qa/assets/QA-ENV.md) 양식으로 둬요. 없으면 첫 실행 때 `qa-runner`가 README, 실행 스크립트, 코드로 초안을 만들고 모르는 칸은 보고에 적어요.
