@@ -88,6 +88,9 @@ forbid_fixed skills/story/SKILL.md 'T=$(mktemp -d);'
 # The full suite runs once in step 3, even when nothing needs a fix
 need_text skills/story/SKILL.md "start the repository's full test suite with the background mode of your shell tool, its output in a file in a temp directory, so it runs once even when nothing needs a fix"
 need_text skills/story/SKILL.md 'run that test file alone once more'
+# Plans follow how the code already does an operation, or log why not
+need_text skills/story/SKILL.md 'find how it does it there and the comment or decision that says why'
+need_text skills/story/SKILL.md 'A choice that departs from how the code already does the same operation is always logged'
 need_text README.md 'claude plugin update pazmo-story-to-dev@pazmo-story-to-dev'
 need_text skills/story/assets/REVIEW.md 'security-review <ran | not run: reason>'
 forbid_fixed skills/qa/assets/qa-check.sh "the Story's QA list"
