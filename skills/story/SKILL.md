@@ -19,7 +19,7 @@ Write to the person in their language. Every agent or subagent below: start it, 
 
 ## 1. Size and plan (before any code edit)
 
-Start a new branch named `story/<slug>` from the integration branch that `docs/qa.md` names (or the default branch). The slug is a few English words in kebab-case that name the outcome. Explore the code as much as you need: the code path, callers, tests, and parallel copies (sibling folders or files that hold the same feature for another brand, site, platform or locale).
+Start a new branch named `story/<slug>` from the integration branch that `docs/qa.md` names (or the default branch). The slug is a few English words in kebab-case that name the outcome. Explore the code as much as you need: the code path, callers, tests, and parallel copies (sibling folders or files that hold the same feature for another brand, site, platform or locale). For each operation the work needs that the code already does somewhere (starting or stopping a process, retrying, signing in, reading settings, writing a file), find how it does it there and the comment or decision that says why; follow that way unless the plan needs otherwise.
 
 ### Size
 
@@ -82,7 +82,7 @@ Write `docs/stories/<slug>.md` from [assets/STORY.md](assets/STORY.md): keep its
 At every size:
 
 - After the approval, never edit the plan or anything under `qa/`. The plan changes only through a correction from the person, and `docs/qa.md` only with the person's answer to a gap.
-- Log in `docs/stories/<slug>.decisions.md` each decision that changes what a user sees, what is stored, or what is hard to reverse. Routine choices are not logged.
+- Log in `docs/stories/<slug>.decisions.md` each decision that changes what a user sees, what is stored, or what is hard to reverse. Routine choices are not logged. A choice that departs from how the code already does the same operation is always logged, with what the existing way is and why it does not fit.
 
   ```markdown
   D1. <the decision in one line>                               Status: proposed   <!-- later: accepted | changed -->
