@@ -20,6 +20,7 @@ Production is never used for QA.
 - Needs a person: <steps an agent cannot do, such as 2FA, a real payment authentication, a real device>
 - QA scripts: `qa/<slug>.sh`, run with `BASE_URL=<base URL> bash qa/<slug>.sh`; the whole run without a model: `bash qa/<slug>.run.sh`
 - Browser test runner: <command such as `BASE_URL=<base URL> npx playwright test qa/<slug>.spec.ts`, or "none">
+- Browser: <how a headless browser runs here, found once and reused: the package and how to load it, the browser binary, or "none">
 - Quality checks: kit default   <!-- or the repository's own commands for the accessibility scan and the performance run -->
 
 ## Integration (dev)

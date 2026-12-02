@@ -40,6 +40,7 @@ Production is never used for QA.
 - Needs a person: <steps an agent cannot do, such as 2FA, a real payment authentication, a real device>
 - QA scripts: `qa/<slug>.sh`, run with `BASE_URL=<base URL> bash qa/<slug>.sh`; the whole run without a model: `bash qa/<slug>.run.sh`
 - Browser test runner: <command, or "none">
+- Browser: <how a headless browser runs here, or "none">
 - Quality checks: kit default
 
 ## Integration (dev)
@@ -110,7 +111,7 @@ When an example needs a check the template cannot express (text inside one eleme
 - `Target: preview`: when `docs/qa.md` says `Preview: off`, every check is not run, with that reason. Otherwise wait until the preview URL serves the branch's current commit, then run against it.
 - `Target: dev`: first check that dev serves the branch's commit, as `docs/qa.md` says, then run against the dev base URL.
 - Wait at most 30 minutes for a preview or dev to serve the commit. When it does not serve it within 30 minutes, every check is not run, with that reason.
-- Checks that need a browser or the screen: use the first tool that can show the expected result. `curl` when it is in the HTML or API response; a browser tool when it shows only after JS runs or after a click (read the element's text, no full-page snapshot); a screenshot only when the check is about how the screen looks.
+- Checks that need a browser or the screen: use the first tool that can show the expected result. `curl` when it is in the HTML or API response; a browser tool when it shows only after JS runs or after a click (read the element's text, no full-page snapshot); a screenshot only when the check is about how the screen looks. Before looking for a browser, read the `Browser` row of `docs/qa.md` and use what it says. When the row is missing or what it says no longer works, and you get a browser working, write the row with exactly what worked (the package and how to load it, the browser binary), so the next run does not look again.
 - Any step only a person can do (two-factor login, payment authentication, a real device): do not wait. Report them as not run, with the exact step the person must do.
 - When `docs/qa.md` says `Database: shared`, run the checks that change data one at a time.
 - When the app cannot start or a ready check never passes: every check is not run, with the error. No substitute checks: no greps of build output, no reading code, no unit tests in its place.

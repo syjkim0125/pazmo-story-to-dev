@@ -85,6 +85,10 @@ forbid_fixed README.md '@pazmo/cli@0.1.2'
 # The full suite runs once in step 3, even when nothing needs a fix
 need_text skills/story/SKILL.md "start the repository's full test suite with the background mode of your shell tool, its output in a file in a temp directory, so it runs once even when nothing needs a fix"
 need_text skills/story/SKILL.md 'run that test file alone once more'
+# The runner reuses the browser docs/qa.md names, and writes it once when missing
+need_text agents/qa-runner.md 'read the `Browser` row of `docs/qa.md` and use what it says'
+need_text agents/qa-runner.md 'write the row with exactly what worked'
+need_text skills/qa/assets/QA-ENV.md '- Browser: <how a headless browser runs here'
 need_text README.md 'claude plugin update pazmo-story-to-dev@pazmo-story-to-dev'
 need_text skills/story/assets/REVIEW.md 'security-review <ran | not run: reason>'
 forbid_fixed skills/qa/assets/qa-check.sh "the Story's QA list"
