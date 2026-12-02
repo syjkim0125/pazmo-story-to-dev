@@ -84,6 +84,7 @@ forbid_fixed skills/story/SKILL.md '@pazmo/cli@0.1.2'
 forbid_fixed README.md '@pazmo/cli@0.1.2'
 # Medium and large hand steps 3-4 and the review file to a finisher, with a short hand-off
 need_text skills/story/SKILL.md 'write a hand-off of at most 15 lines from what you know'
+need_text skills/story/SKILL.md 'The diff is the record of what was built'
 need_text skills/story/SKILL.md 'Skip its finisher paragraph.'
 need_text skills/story/SKILL.md 'when a finisher ran, it did this; use its return'
 # Temp folders: a failed mktemp must never turn a cleanup into rm -rf of the repository
