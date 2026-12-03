@@ -4,7 +4,7 @@
 # check-review.sh. When one fails, exit 2 with the problems, so the commit does not run.
 set -u
 input=$(cat)
-grep -Eq 'git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+commit' <<<"$input" || exit 0
+grep -Eq '(^|[;&|[:space:]("])git[[:space:]]([^;&|]*[[:space:]])?commit([[:space:]"]|$)' <<<"$input" || exit 0
 cwd=$(sed -n 's/.*"cwd"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' <<<"$input" | head -1)
 cddir=$(grep -Eo 'cd[[:space:]]+[^;&|"\\]+' <<<"$input" | head -1 | sed -E 's/^cd[[:space:]]+//; s/[[:space:]]+$//')
 repo=""

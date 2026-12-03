@@ -112,6 +112,14 @@ if [ -n "$G" ]; then
   sed 's/- E2 \[결정과 충돌\]: D1/- E2: already so at the base/' "$G/ok.review.md" > "$G/bad.review.md"
   checks=$((checks + 1)); bash skills/story/scripts/check-review.sh "$G/ok.review.md" >/dev/null || fail "check-review refuses a valid review: $(bash skills/story/scripts/check-review.sh "$G/ok.review.md")"
   checks=$((checks + 1)); ! bash skills/story/scripts/check-review.sh "$G/bad.review.md" >/dev/null || fail "check-review should refuse a failing example without an allowed reason"
+  # review-guard: blocks a commit (with any git options) while a broken review file is changed
+  mkdir -p "$G/r/docs/stories" && git -C "$G/r" init -q && cp "$G/bad.review.md" "$G/r/docs/stories/x.review.md"
+  for c in 'git commit -m x' 'git add -A && git -c user.name=t commit -m x' 'git --no-pager -C . commit -am x'; do
+    checks=$((checks + 1)); printf '{"tool_input":{"command":"%s"},"cwd":"%s"}' "$c" "$G/r" | bash hooks/review-guard.sh 2>/dev/null; [ $? = 2 ] || fail "review-guard should block: $c"
+  done
+  checks=$((checks + 1)); printf '{"tool_input":{"command":"git status; echo commit"},"cwd":"%s"}' "$G/r" | bash hooks/review-guard.sh 2>/dev/null || fail "review-guard should not block a command that does not commit"
+  cp "$G/ok.review.md" "$G/r/docs/stories/x.review.md"
+  checks=$((checks + 1)); printf '{"tool_input":{"command":"git commit -m x"},"cwd":"%s"}' "$G/r" | bash hooks/review-guard.sh 2>/dev/null || fail "review-guard should let a valid review file be committed"
   rm -rf "${G:?}"
 fi
 # Temp folders: a failed mktemp must never turn a cleanup into rm -rf of the repository
