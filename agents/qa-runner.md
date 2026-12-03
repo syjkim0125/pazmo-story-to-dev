@@ -104,6 +104,36 @@ CLI checks: lines that run the command and `grep` its output, printing `PASS`/`F
 
 When an example needs a check the template cannot express (text inside one element, an exact match), add a helper next to `expect` and `reject`. Never weaken those two. The script checks the app the runner started: it never starts another one.
 
+`qa/<slug>.run.sh` starts from this. Fill only the lines marked `FILL`; keep the temp folder, the cleanup and the port check as they are:
+
+```bash
+#!/usr/bin/env bash
+# Whole QA run for docs/stories/<slug>.md, no model needed. Run: bash qa/<slug>.run.sh [--serve]
+# Needs an agent: none
+set -u
+cd "$(git rev-parse --show-toplevel)" || exit 1
+T=$(mktemp -d) || exit 1
+APP_PID=""
+cleanup() { if [ -n "$APP_PID" ]; then pkill -P "$APP_PID" 2>/dev/null; kill "$APP_PID" 2>/dev/null; fi; rm -rf "${T:?}"; }
+trap cleanup EXIT
+PORT="${PORT:-4173}"                         # FILL: a free port, or how the app picks one
+# FILL: Setup from docs/qa.md when the repository lacks what it installs
+# FILL: test data and logins (secrets only from the places docs/qa.md names)
+npm start >"$T/app.log" 2>&1 &               # FILL: the Start command, on $PORT
+APP_PID=$!
+BASE_URL="http://localhost:$PORT"
+for _ in $(seq 1 600); do curl -sf -o /dev/null "$BASE_URL/" && break; sleep 1; done   # FILL: ready path
+curl -sf -o /dev/null "$BASE_URL/" || { echo "FAIL setup: app not ready"; tail -20 "$T/app.log"; exit 2; }
+if [ "${1:-}" = "--serve" ]; then echo "Serving $BASE_URL"; wait "$APP_PID"; exit 0; fi   # FILL: logins to use, never a secret
+BASE_URL="$BASE_URL" bash qa/<slug>.sh; status=$?
+cleanup; APP_PID=""; trap - EXIT
+pid=$(lsof -ti "tcp:$PORT" 2>/dev/null | head -1)
+echo "Left running: ${pid:+$pid $PORT}${pid:-none}"
+exit $status
+```
+
+The kit checks every script under `qa/` before it runs (a hook in Claude Code): it refuses one with no `set -u`, a `mktemp` without `|| exit 1`, or an `rm -r` on a variable not written as `"${VAR:?}"`. When it refuses, fix the lines it names and run again.
+
 ## Running
 
 - `Target: local` (the default): run `Setup` from `docs/qa.md` when it names one and the repository lacks what it installs. Start the app on a free port as `Start` says, with the background mode of your shell tool, and keep the task ID it gives (in Claude Code: the Bash tool with `run_in_background`, stopped with `TaskStop`). Never start it with `&` or `nohup`: a sandbox may then refuse to stop it. Wait at most 10 minutes for the ready check. When the app does not start, you get at most one retry, changing only what the error itself names (a missing environment variable or flag); name that change under `Not run` so the person can add it to `docs/qa.md`. When the retry fails too, stop it and report every check as not run. Run `BASE_URL=http://localhost:<port> bash qa/<slug>.sh` and the checks that need a browser. Then stop that task with the shell tool's stop command, never by a name match (other sessions may run the same command), and check the port is free. Only when the host has no background mode, start it with `&`, keep the process ID and stop it with `kill`. When the port still answers after stopping, return it under `Left running:`.

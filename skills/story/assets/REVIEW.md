@@ -24,12 +24,14 @@ Plan: docs/stories/<slug>.md
 - 예시: <E# → file:line or test>
 - QA (<target>): | 시나리오 | 실행 | 결과 | 근거 |
 - 품질: 접근성 위반 <n> (기준 0) · 키보드 <result> · 좁은 화면 <result> · 상태 <result> · 성능 <value> (기준 <bar>) · 코드 건강 <warnings on changed lines>   <!-- a bar the plan does not have: 해당 없음; a check that did not run: 실행 안 함 and the reason in section 6 -->
+- 테스트: 전체 <pass>/<total>, 새로 깨짐 <n> (기준 0), 기준 커밋에서도 실패 <n>; or 실행 안 함: <reason>
 - 보안: <fixed> / <for the person> / <left, with reason>, or "지적 없음"; 스캐너 <ran | ran, partial: reason | not run: reason>, security-review <ran | not run: reason>
 - 리뷰: <fixed> / <for the person> / <left, with reason>
 - QA 스크립트: <qa/<slug>.* path>
 
 ## 5 사람이 정할 것
 - <each flag: what, the options, what it blocked; or 없음>
+- <E#> [Unchanged와 충돌 | 결정과 충돌 | 예시가 틀린 듯 | 두 번 고쳐도 실패]: <what fails and why it is not fixed>
 
 ## 6 확인하지 못한 것
 - <each check not run and why · each step only a person can do · what can only be known after launch · what was picked after the question budget ran out; or 없음>
@@ -49,5 +51,7 @@ Rules for writing this file:
 - A scenario that passed in part is `일부`, with what passed and what did not run.
 - Section 4 is numbers and links from the runner and the subagents, next to their bars. Keep the runner's evidence as it returned it; do not summarize it in your own words. A script that exits 0 with a SKIP line did not pass that check: it is `실행 안 함`.
 - Sections 5 and 6 stay even when empty: 없음.
+- An example whose QA result is FAIL is fixed in step 4. It stays FAIL only under section 5 with one of the four reasons in brackets; "it was already so before this branch" is not one of them. An example that did not run is named in section 6.
+- `scripts/check-review.sh` checks these rules, the 테스트 line and the scanner result; run it before showing the review.
 - Never write "verified" for something that was not run. Field performance, translation quality and the success metric are after launch only.
 -->

@@ -82,6 +82,38 @@ need_text skills/story/SKILL.md 'Keep the scanner'"'"'s `new` entries'
 need_text skills/story/SKILL.md 'exit code 2, or no JSON report, means it did not run'
 forbid_fixed skills/story/SKILL.md '@pazmo/cli@0.1.2'
 forbid_fixed README.md '@pazmo/cli@0.1.2'
+# Guards: QA scripts that could delete more than their temp folder do not run; a review file that breaks its rules is not committed
+need_file hooks/hooks.json
+need_file hooks/qa-guard.sh
+need_file hooks/review-guard.sh
+need_file skills/story/scripts/check-review.sh
+checks=$((checks + 1)); python3 -m json.tool hooks/hooks.json >/dev/null 2>&1 || fail "hooks/hooks.json is not valid JSON"
+need_text hooks/hooks.json '${CLAUDE_PLUGIN_ROOT}/hooks/qa-guard.sh'
+need_text hooks/hooks.json '${CLAUDE_PLUGIN_ROOT}/hooks/review-guard.sh'
+need_text agents/qa-runner.md 'Fill only the lines marked `FILL`; keep the temp folder, the cleanup and the port check as they are'
+need_text agents/qa-runner.md 'The kit checks every script under `qa/` before it runs'
+need_text skills/story/SKILL.md 'scripts/check-review.sh docs/stories/<slug>.review.md'
+need_text skills/story/SKILL.md 'each choice that departs from how the code already does the same operation, with the existing way and why not, for a yes or no'
+need_text skills/story/assets/REVIEW.md '[Unchanged와 충돌 | 결정과 충돌 | 예시가 틀린 듯 | 두 번 고쳐도 실패]'
+need_text skills/story/assets/REVIEW.md '- 테스트: 전체'
+G=$(mktemp -d) || { fail "mktemp failed"; G=""; }
+if [ -n "$G" ]; then
+  mkdir -p "$G/qa"
+  printf '#!/usr/bin/env bash\nset -u\nT=$(mktemp -d) || exit 1\ntrap '"'"'rm -rf "${T:?}"'"'"' EXIT\n' > "$G/qa/good.sh"
+  printf '#!/usr/bin/env bash\nT=$(mktemp -d)\ntrap '"'"'rm -rf "$T"'"'"' EXIT\nrm -rf .\n' > "$G/qa/bad.sh"
+  # the run.sh skeleton in qa-runner.md passes the guard
+  awk '/^`qa\/<slug>\.run\.sh` starts from this/{on=1} on&&/^```bash$/{inb=1;next} inb&&/^```$/{exit} inb{print}' agents/qa-runner.md > "$G/qa/skel.sh"
+  checks=$((checks + 1)); [ -s "$G/qa/skel.sh" ] && bash -n "$G/qa/skel.sh" 2>/dev/null || fail "the run.sh skeleton in qa-runner.md is missing or not valid bash"
+  checks=$((checks + 1)); bash hooks/qa-guard.sh --lint "$G/qa/good.sh" "$G/qa/skel.sh" >/dev/null || fail "qa-guard refuses a safe script: $(bash hooks/qa-guard.sh --lint "$G/qa/good.sh" "$G/qa/skel.sh")"
+  checks=$((checks + 1)); [ "$(bash hooks/qa-guard.sh --lint "$G/qa/bad.sh" | wc -l | tr -d ' ')" = 4 ] || fail "qa-guard should report 4 problems in an unsafe script"
+  checks=$((checks + 1)); printf '{"tool_input":{"command":"bash qa/bad.sh"},"cwd":"%s"}' "$G" | bash hooks/qa-guard.sh 2>/dev/null; [ $? = 2 ] || fail "qa-guard hook should block running an unsafe script"
+  checks=$((checks + 1)); printf '{"tool_input":{"command":"cat qa/bad.sh"},"cwd":"%s"}' "$G" | bash hooks/qa-guard.sh 2>/dev/null || fail "qa-guard hook should let a script be read"
+  printf '## 4 근거\n| E1 | script | PASS | ok |\n| E2 | script | FAIL | x |\n- 테스트: 전체 9/9, 새로 깨짐 0 (기준 0), 기준 커밋에서도 실패 0\n- 보안: 지적 없음; 스캐너 ran, security-review ran\n## 5 사람이 정할 것\n- E2 [결정과 충돌]: D1\n## 6 확인하지 못한 것\n- 없음\n## 7 판단\n' > "$G/ok.review.md"
+  sed 's/- E2 \[결정과 충돌\]: D1/- E2: already so at the base/' "$G/ok.review.md" > "$G/bad.review.md"
+  checks=$((checks + 1)); bash skills/story/scripts/check-review.sh "$G/ok.review.md" >/dev/null || fail "check-review refuses a valid review: $(bash skills/story/scripts/check-review.sh "$G/ok.review.md")"
+  checks=$((checks + 1)); ! bash skills/story/scripts/check-review.sh "$G/bad.review.md" >/dev/null || fail "check-review should refuse a failing example without an allowed reason"
+  rm -rf "${G:?}"
+fi
 # Temp folders: a failed mktemp must never turn a cleanup into rm -rf of the repository
 need_text agents/qa-runner.md 'create one with `T=$(mktemp -d) || exit 1`, delete only with `rm -rf "${T:?}"`'
 forbid_fixed skills/story/SKILL.md 'T=$(mktemp -d);'
