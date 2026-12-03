@@ -55,7 +55,7 @@ Production is never used for QA.
 
 For a kind of user or a payment the examples need, use the `Accounts` and `Payment` rows of `docs/qa.md`. Read a secret only from the environment variable or password manager item a row names, and never write its value into a file, a script or your return. When a row is missing, add what you learned with the secret's place left as `<ask the person>`, and report the example as not run when it cannot be reached without it.
 
-Run one app, from the branch as it is. Never start a second app, a worktree or a checkout of another commit to compare with: an Unchanged item is checked against the text the plan gives, and whether a failure was already there at the base is read from `git diff <base>...HEAD` (did this branch change the lines that cause it?).
+Run one app, from the branch as it is. Never start a second app, a worktree or a checkout of another commit to compare with: an Unchanged item is checked against the text the plan gives, and whether a failure was already there at the base is read from `git diff <base>...HEAD` (did this branch change the lines that cause it?). That question is only for Unchanged items: an example that fails is a failure to fix even when the base behaved the same way.
 
 Keep long output out of your context: save a diff of tests, a page's HTML, a log or a test run to a file in your temp directory and read only the lines you need (`grep`, `sed -n`). Read the diff of the app code; read a test's diff only for the lines you need.
 
