@@ -18,7 +18,7 @@ need_front() { checks=$((checks + 1)); [ "$(frontmatter "$1" "$2")" = "$3" ] || 
 for m in .claude-plugin/plugin.json .claude-plugin/marketplace.json .codex-plugin/plugin.json; do
   checks=$((checks + 1))
   python3 -m json.tool "$m" >/dev/null 2>&1 || fail "$m is not valid JSON"
-  need_text "$m" '"version": "0.5.1"'
+  need_text "$m" '"version": "0.5.2"'
 done
 
 # Layout
