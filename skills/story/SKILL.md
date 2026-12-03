@@ -149,11 +149,11 @@ Checks the runner reported as needing a person (two-factor login, payment authen
 변경: <files and what changed, 3 lines at most>
 예시: <E# → where it is implemented>
 결정: <each logged decision in one line, or 없음>
-QA (<target>): | 시나리오 | 실행 | 결과 | 근거 |, or "사용자가 보는 변화 없음: 실행 안 함"
+QA (<target>): | 예시 | 실행 | 결과 | 근거 |, or "사용자가 보는 변화 없음: 실행 안 함"
 보안: 스캐너 <ran or ran, partial: fixed / for the person / left, or "지적 없음" | not run: reason>
 QA 스크립트: <qa/<slug>.* path, or 없음>
 머지: <PR link and merge commit, or "사람이 머지">
-확인하지 못한 것: <every scenario or check not run, and why>
+확인하지 못한 것: <every example or check not run, and why>
 ```
 
 **Medium, large:** write `docs/stories/<slug>.review.md` from [assets/REVIEW.md](assets/REVIEW.md), run `bash <this skill's directory>/scripts/check-review.sh docs/stories/<slug>.review.md`, fix what it reports (a failing example goes back to step 4 unless it has one of the allowed reasons), and commit it (when a finisher ran, it did this; use its return). Its numbers and links come from the runner's and the subagents' returns: do not restate them in your own words, and do not argue for your decisions. Make the build reachable: with `Target: preview`, give the preview URL and how to get access; otherwise start the app as `docs/qa.md` says, with `bash qa/<slug>.run.sh --serve` when the runner wrote one, on a free port, with the background mode of your shell tool, give the address, and stop that task after the person's call. When it cannot start, say so and give the `Start` command. Show the review, with the QA table cut to one result per example (the full evidence stays in the file), and ask for the person's call, then end your turn.
@@ -166,9 +166,9 @@ Keep `확인하지 못한 것` even when it is empty: write `없음`.
 
 ## 6. Merge to the integration branch
 
-Only when `docs/qa.md` says `Auto-merge: on`, every local scenario passed, no confirmed finding is open, and (medium, large) the person accepted the final review: push the branch, open a PR into the integration branch (its body: the plan path and the QA table), and merge it when the repository's CI passes. Small work with no QA run is never merged by you. CI fails: fix and push again; still failing after two attempts: stop and report. Never merge into the production branch (`main`, `master`, or what `docs/qa.md` names).
+Only when `docs/qa.md` says `Auto-merge: on`, every example passed locally, no confirmed finding is open, and (medium, large) the person accepted the final review: push the branch, open a PR into the integration branch (its body: the plan path and the QA table), and merge it when the repository's CI passes. Small work with no QA run is never merged by you. CI fails: fix and push again; still failing after two attempts: stop and report. Never merge into the production branch (`main`, `master`, or what `docs/qa.md` names).
 
-Dev QA after the merge: when the repository has `.github/workflows/qa-dev.yml`, read its result (`gh run list --workflow qa-dev.yml --commit <merge commit>`, then `gh run watch <id>`). Otherwise wait until dev serves the merge commit (`docs/qa.md` says how to check) and start `qa-runner` with the extra line `Target: dev`. A scenario that fails on dev: report it with the evidence and open a revert PR for the person to merge or close.
+Dev QA after the merge: when the repository has `.github/workflows/qa-dev.yml`, read its result (`gh run list --workflow qa-dev.yml --commit <merge commit>`, then `gh run watch <id>`). Otherwise wait until dev serves the merge commit (`docs/qa.md` says how to check) and start `qa-runner` with the extra line `Target: dev`. An example that fails on dev: report it with the evidence and open a revert PR for the person to merge or close.
 
 Otherwise (`Auto-merge: off` or missing): the person merges.
 

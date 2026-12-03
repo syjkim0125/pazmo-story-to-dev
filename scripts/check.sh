@@ -18,14 +18,15 @@ need_front() { checks=$((checks + 1)); [ "$(frontmatter "$1" "$2")" = "$3" ] || 
 for m in .claude-plugin/plugin.json .claude-plugin/marketplace.json .codex-plugin/plugin.json; do
   checks=$((checks + 1))
   python3 -m json.tool "$m" >/dev/null 2>&1 || fail "$m is not valid JSON"
-  need_text "$m" '"version": "0.5.2"'
+  need_text "$m" '"version": "0.5.3"'
 done
 
 # Layout
 need_absent skills/story-qa
 need_file skills/story/references/risks.md
 for f in assets/STORY.md assets/REVIEW.md references/intake.md references/large.md references/quality.md; do need_file "skills/story/$f"; done
-for f in QA-ENV.md qa-check.sh qa-dev.yml qa-dev-triage.yml; do need_file "skills/qa/assets/$f"; done
+for f in QA-ENV.md qa-dev.yml qa-dev-triage.yml; do need_file "skills/qa/assets/$f"; done
+need_absent skills/qa/assets/qa-check.sh
 
 # /story
 S=skills/story/SKILL.md
@@ -145,8 +146,10 @@ need_text agents/qa-runner.md 'write the row with exactly what worked'
 need_text skills/qa/assets/QA-ENV.md '- Browser: <how a headless browser runs here'
 need_text README.md 'claude plugin update pazmo-story-to-dev@pazmo-story-to-dev'
 need_text skills/story/assets/REVIEW.md 'security-review <ran | not run: reason>'
-forbid_fixed skills/qa/assets/qa-check.sh "the Story's QA list"
 forbid_fixed skills/qa/assets/qa-dev-triage.yml "the Story's QA line"
+# No leftovers of the removed QA Story
+for f in skills/qa/assets/qa-dev-triage.yml skills/story/references/large.md skills/story/SKILL.md skills/story/assets/REVIEW.md; do forbid_fixed "$f" '.qa.md'; done
+for f in skills/story/SKILL.md skills/story/assets/REVIEW.md skills/story/references/large.md skills/story/references/quality.md; do forbid_fixed "$f" 'scenario'; forbid_fixed "$f" '시나리오'; done
 # Apps started for QA must be stoppable under a sandbox: background mode of the shell tool, not nohup/&
 need_text agents/qa-runner.md 'background mode of your shell tool'
 need_text agents/qa-runner.md '`run_in_background`'

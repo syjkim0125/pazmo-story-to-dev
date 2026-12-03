@@ -8,7 +8,7 @@ Production is never used for QA.
 - Stop: <command>
 - Base URL: <http://localhost:PORT; the runner picks a free port when the app reads it from PORT or a flag>
 - Preview: off   <!-- or: how to find the URL for a branch, and how to tell it serves a commit -->
-- Database: in-memory | per-run container | shared   <!-- shared: scenarios that change data run one at a time -->
+- Database: in-memory | per-run container | shared   <!-- shared: checks that change data run one at a time -->
 - Login: <how to sign in; which test account each check uses; never a real customer account>
 - Accounts:   <!-- one row per kind of user the examples need; never write a password or token here -->
   | Kind of user | How to get it (seed command, test account name, sign-up steps) | Where its secret lives (environment variable or password manager item) |

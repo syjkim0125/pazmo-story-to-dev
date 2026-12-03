@@ -204,7 +204,6 @@ diff를 읽는 대신 띄운 앱에서 직접 해 봐요.
 | `skills/qa/SKILL.md` | `/qa`: QA 다시 돌리기, 다른 환경에서 돌리기 |
 | `agents/qa-runner.md` | 계획·diff·코드를 읽고 띄운 앱에서 예시를 확인하고, 실패를 고치고, QA 스크립트를 남기는 에이전트 |
 | `skills/qa/assets/QA-ENV.md` | 저장소마다 하나 두는 QA 환경 문서 양식 (`docs/qa.md`) |
-| `skills/qa/assets/qa-check.sh` | HTTP로 확인하는 QA 스크립트 예시 (`BASE_URL`만 바꿔 로컬·dev에서 실행) |
 | `skills/qa/assets/qa-dev.yml` | dev 배포를 기다렸다가 QA 스크립트를 돌리고, 실패하면 revert PR을 여는 GitHub Actions 양식 |
 | `skills/qa/assets/qa-dev-triage.yml` | (선택) dev QA가 실패했을 때만 Claude가 원인을 revert PR에 남기는 양식 |
 | `skills/story/scripts/check-review.sh` | 최종 리뷰 파일 검사: 고치지 않은 실패 예시, 전체 테스트·스캐너 결과 줄 |
@@ -254,6 +253,8 @@ claude plugin update pazmo-story-to-dev@pazmo-story-to-dev
 
 ## 바뀐 점
 
+> 0.5.3: 없앤 QA Story를 가리키던 곳을 고쳤어요. `qa-dev-triage.yml`은 이제 계획(`docs/stories/<slug>.md`)의 예시 번호로 실패 원인을 찾아요. 러너에 같은 양식이 들어 있어 쓰이지 않던 `qa-check.sh` 예시는 뺐어요.
+>
 > 0.5.2:
 > - 변경이 클 때(문서·QA 파일을 빼고 8개 파일 또는 300줄 초과) 메인 세션이 15줄 요약을 써서 새 에이전트(마무리 담당)에 QA·보안·리뷰·고치기·최종 리뷰 파일을 넘겨요. 큰 작업 5판에서 QA+리뷰 토큰이 1.88배에서 1.06~1.52배로 줄었어요.
 > - 실패한 예시는 브랜치 전부터 그랬어도 고쳐요. "원래 그랬다"는 바뀌면 안 되는 항목과 품질 기준에만 써요.

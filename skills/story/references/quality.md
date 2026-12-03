@@ -4,7 +4,7 @@
 
 Put a row in the plan for each check whose "Runs for" matches this work. The person may raise, lower or remove any row at the approval. Do not ask about them. When part of a bar cannot apply to this work (no loading state on a page the server renders in one go, no overlay to close), write `not applicable: <why>` for that part in the Bar cell.
 
-| Area | Runs for | Bar | Checked by | Scenario tag |
+| Area | Runs for | Bar | Checked by | QA tag |
 |---|---|---|---|---|
 | Accessibility rule scan | work with a web interface | 0 violations at WCAG 2.2 A and AA on each route the examples reach | script | `[quality: a11y-scan]` |
 | Keyboard and focus | work with a web interface | on the core flow: every control reachable by Tab; focus visible and not fully hidden; Escape closes overlays and focus returns | agent | `[quality: keyboard]` |
@@ -17,7 +17,7 @@ Put a row in the plan for each check whose "Runs for" matches this work. The per
 | Screen reader on the core flow | work with a web interface | the person can complete it | person at the final review | none |
 | Field performance, translation quality, the success metric | any | measured on real users | after launch only | none |
 
-Rows with a scenario tag are checked by `qa-runner` on the running app.
+Rows with a QA tag are checked by `qa-runner` on the running app.
 
 ## What these checks do and do not show
 
